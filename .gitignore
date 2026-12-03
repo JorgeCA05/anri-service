@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+flaskenv/
+
+# Entorno y datos locales
+.env
+*.db
+basedatos_resenas/
+
+# Modelos descargados localmente
+models_cache/
+*.onnx
+
+# Editor / SO
+.vscode/
+.DS_Store
