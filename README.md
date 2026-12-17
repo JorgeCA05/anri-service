@@ -8,7 +8,7 @@
 ![Nginx](https://img.shields.io/badge/Nginx-Reverse%20Proxy-009639?logo=nginx&logoColor=white)
 ![Docker Compose](https://img.shields.io/badge/Docker%20Compose-5%20Services-2496ED?logo=docker&logoColor=white)
 
-**ANRI** (*AI-Powered Review Sentiment Analysis*) is an asynchronous, distributed backend service that scores batches of product reviews on a **1-to-5 star scale** using a multilingual quantized NLP model.
+**ANRI** is an asynchronous, distributed backend service that scores batches of product reviews on a **1-to-5 star scale** using a multilingual quantized NLP model.
 
 The architecture fully decouples HTTP request handling from CPU-intensive NLP inference by combining an **Nginx** reverse proxy, a **Flask + Gunicorn** REST API, a **Redis** message queue and state store, a multithreaded **ONNX Runtime** worker, and **MariaDB** for persistent job history.
 
