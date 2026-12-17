@@ -16,7 +16,7 @@ The architecture fully decouples HTTP request handling from CPU-intensive NLP in
 
 ## System Architecture
 
-![ANRI Distributed System Architecture](docs/architecture.png)
+![ANRI Distributed System Architecture](docs/architecture.jpeg)
 
 ### Services Overview
 
