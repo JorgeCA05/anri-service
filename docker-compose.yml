@@ -1,0 +1,72 @@
+services:
+  redis:
+    image: redis:latest
+    container_name: anri-redis
+    restart: unless-stopped
+
+  mariadb:
+    image: mariadb:latest
+    container_name: anri-mariadb
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:-root_anri}
+      MARIADB_DATABASE: ${DB_NAME:-anri_db}
+      MARIADB_USER: ${DB_USER:-anri_user}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-anri_pass}
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - mariadb_data:/var/lib/mysql
+
+  servidor:
+    image: servidor_procesamiento:1.0
+    build:
+      context: .
+      dockerfile: Dockerfile_servidor
+    container_name: anri-worker
+    restart: unless-stopped
+    depends_on:
+      - redis
+      - mariadb
+    environment:
+      REDIS_HOST: redis
+      DB_HOST: mariadb
+      DB_USER: ${DB_USER:-anri_user}
+      DB_PASSWORD: ${DB_PASSWORD:-anri_pass}
+      DB_NAME: ${DB_NAME:-anri_db}
+      DELAY_SEGUNDOS: ${DELAY_SEGUNDOS:-2.0}
+      MODEL_DIR: /app/models_cache
+    volumes:
+      - ./models_cache:/app/models_cache
+
+  api:
+    image: api_flaskgunicorn:1.0
+    build:
+      context: .
+      dockerfile: Dockerfile_api
+    container_name: anri-api
+    restart: unless-stopped
+    depends_on:
+      - redis
+      - mariadb
+    environment:
+      REDIS_HOST: redis
+      DB_HOST: mariadb
+      DB_USER: ${DB_USER:-anri_user}
+      DB_PASSWORD: ${DB_PASSWORD:-anri_pass}
+      DB_NAME: ${DB_NAME:-anri_db}
+      API_USER: ${API_USER:-admin}
+      API_PASSWORD: ${API_PASSWORD:-anri2026}
+
+  nginx:
+    image: nginx:latest
+    container_name: anri-nginx
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+
+volumes:
+  mariadb_data:
